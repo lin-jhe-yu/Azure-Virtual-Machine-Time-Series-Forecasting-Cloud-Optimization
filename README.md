@@ -1,132 +1,154 @@
 # Azure VM Time Series Analysis: Optimizing Cloud Resource Allocation
 
-[![Watch the demo](https://img.youtube.com/vi/39ACc8nZ1_4/maxresdefault.jpg)](https://www.youtube.com/watch?v=39ACc8nZ1_4)
-
-## 1. Executive Summary & Business Impact
-
-**Problem Statement:**  
-Cloud providers and enterprises face significant financial losses due to inefficient resource management. Underutilized virtual machines (VMs) waste capital, while overloaded machines risk performance degradation and service failure.
-
-**Value Proposition:**  
-By implementing predictive time-series modeling, organizations can shift from reactive troubleshooting to proactive resource allocation. For a standard 500-VM deployment, forecast-driven optimization is estimated to save approximately **$500,000 annually**.
+> Forecast-driven resource allocation for large-scale cloud systems — reducing waste and preventing overload.
 
 ---
 
-## 2. Solution & Technical Overview
+## Product Demo
 
-**Methodology:**  
-We developed a comprehensive forecasting pipeline to predict CPU utilization by identifying mathematical relationships between current usage and historical patterns. The approach includes:
+Watch a live demo of the system we built in action  
+*(Click the image below to play the video)*
 
-- **Time Series Diagnostics:**
-  - Augmented Dickey-Fuller (ADF) tests for stationarity  
-  - Spectral analysis to identify dominant seasonal periods  
+[![Watch the demo](https://img.youtube.com/vi/39ACc8nZ1_4/maxresdefault.jpg)](https://www.youtube.com/watch?v=39ACc8nZ1_4)
 
-- **Statistical Modeling:**
+---
+
+## Executive Summary
+
+**Problem:**  
+Cloud providers and enterprises lose significant capital due to inefficient VM resource allocation:
+- Underutilized VMs → wasted cost  
+- Overloaded VMs → performance degradation & failure  
+
+**Impact:**  
+Our predictive time-series system enables **proactive allocation**, saving an estimated:
+
+> 💰 **$500,000 annually (per 500 VMs)**
+
+---
+
+## Solution Overview
+
+We built a **time-series forecasting pipeline** to predict CPU utilization using historical patterns and system signals.
+
+### Methodology
+
+- **Time Series Diagnostics**
+  - ADF test (stationarity)
+  - Spectral analysis (seasonality detection)
+
+- **Statistical Models**
   - Seasonal Naive  
   - Holt-Winters  
   - SARIMA  
 
-- **Advanced Forecasting:**
-  - SARIMAX (incorporating exogenous variables)  
-  - VAR (for multivariate system dynamics)  
+- **Advanced Models**
+  - **SARIMAX** (with exogenous variables)
+  - **VAR** (multivariate system dynamics)
+  - TBATS(8, 24)
+  - Gradient Boosting (lag, hour, day of the week)
 
-**Tech Stack:**
+---
+
+## Tech Stack
 
 - **Language:** Python  
 - **Modeling:** Statsmodels (SARIMAX, VAR, Holt-Winters), Gradient Boosting  
-- **Deployment:** Streamlit (interactive fleet analytics dashboard)  
+- **Deployment:** Streamlit (interactive analytics dashboard)  
 
 ---
 
-## 3. Data Overview
+## Data Overview
 
-**Scope:**  
-The analysis is based on the Azure Public Dataset, a high-fidelity source of cloud telemetry.
+- **Dataset:** Azure Public Dataset (cloud telemetry)  
+- **Scale:**  
+  - 235GB raw data  
+  - ~2 billion CPU records  
 
-**Scale:**  
-- 235GB raw dataset  
-- ~2 billion CPU utilization readings  
-
-**Dimension:**  
-- 2.6 million virtual machines  
-- 30 consecutive days  
-- Data recorded every 5 minutes  
+- **Coverage:**  
+  - 2.6 million VMs  
+  - 30 days  
+  - 5-minute intervals  
 
 ---
 
-## 4. Key Business Insights
+## Key Insights
 
-- **Predictable Patterns:**  
-  CPU usage exhibits clear time-series behavior, with spectral analysis revealing a dominant **8-hour seasonal period**.
+- **Strong Seasonality:**  
+  Identified a dominant **8-hour usage cycle**
 
-- **Power of Exogenous Context:**  
-  Models incorporating minimum CPU values significantly outperform timeline-only models.
+- **Exogenous Signals Matter:**  
+  Including `min_cpu` significantly improves forecasting accuracy  
 
-- **Tailored Strategy:**  
-  Usage patterns vary across VMs. Individual machines require customized modeling and optimization strategies rather than a one-size-fits-all approach.
+- **No One-Size-Fits-All:**  
+  VM behavior varies → requires **per-VM modeling strategies**
 
 ---
 
-## 5. Technical Deep Dives
-
-### Statistical Benchmarking
-We evaluated **10 distinct modeling approaches** to establish a performance leaderboard.
+## Technical Deep Dive
 
 ### Best Model
-- **SARIMAX (with `min_cpu` as exogenous variable)**  
-- Achieved **RMSE = 0.34**
 
-### Machine Learning vs Statistical Models
-- **SARIMAX (RMSE = 0.34)** outperformed  
-- **Gradient Boosting (RMSE = 0.57)**  
-- Indicates classical time-series methods can outperform ML for structured temporal data
+- **SARIMAX + min_cpu (exogenous variable)**  
+- **RMSE: 0.34**
 
-### Residual Diagnostics
+### ML vs Statistical Models
 
-- **SARIMAX Validation:**
-  - Ljung-Box p-value = **0.927**
-  - Residuals are independent (white noise)
+| Model                | RMSE |
+|---------------------|------|
+| SARIMAX             | 0.34 |
+| Gradient Boosting   | 0.57 |
 
-- **Error Centering:**
-  - Residual distributions sharply centered at zero  
-  - Indicates unbiased and highly accurate predictions  
+- Classical time-series models outperformed ML for structured temporal data
 
-### Multivariate Dynamics
+---
 
-- Implemented **VAR(8)** to model interdependencies between:
+### Model Validation
+
+- **Ljung-Box p-value:** 0.927  
+  → Residuals are independent (white noise)
+
+- **Residual Distribution:**  
+  → Centered at zero (unbiased predictions)
+
+---
+
+### Multivariate Modeling
+
+- **VAR(8)** modeling:
   - `avg_cpu`
   - `min_cpu`
-  - `max_cpu`  
+  - `max_cpu`
 
-- Enables **system-wide forecasting** rather than isolated predictions
+→ Enables **system-wide forecasting** instead of isolated predictions
 
 ---
 
-## 6. Recommendations & Future Value
+## Recommendations
 
-### Strategic Recommendations
+- **Proactive Resource Allocation**  
+  Prevent underutilization and overload using forecasts  
 
-- **Proactive Allocation:**  
-  Use forecasting models to prevent both underutilization and overload
+- **Leverage Baseline Signals**  
+  Use `min_cpu` from logs to boost model performance  
 
-- **Baseline Estimation:**  
-  Leverage minimum CPU metrics from logs to significantly improve forecasting accuracy
+---
 
-### Future Roadmap
+## Future Work
 
-- **Real-Time Monitoring:**  
-  Expand the Streamlit dashboard for live fleet diagnostics
+- **Real-Time Monitoring**  
+  Live diagnostics via Streamlit dashboard  
 
-- **Automated Suitability Testing:**  
-  Implement "Gatekeeper" logic to automatically determine forecasting eligibility based on:
+- **Automated Model Selection ("Gatekeeper")**  
+  Automatically determine forecasting suitability using:
   - Stationarity tests  
-  - White noise diagnostics  
+  - White noise checks  
 
 ---
 
-## Team Members
+## Team
 
 - Ryan Chen  
 - Sami  
 - Jack  
-- Lawrence Lin (Advanced Modeling)
+- Lawrence Lin *(Advanced Modeling)*  
